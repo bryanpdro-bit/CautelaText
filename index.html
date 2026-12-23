@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bSrDIWtO6r/rsu0koXPlAMXDNOoVWArofpVHqkCiork='; style-src 'sha256-8udQuSD1dpLOdC6e75ea4i28wnxRi4mESH6p1RVmYg8='; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data:">
+  <meta name="description" content="CautelaText: an open-source, local-first tool to redact sensitive information from text before sharing it.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <title>CautelaText — Text redaction, on your device</title>
+  <style>:root{color-scheme:light dark;--bg:#f7f8f6;--panel:#fff;--panel2:#f1f7f4;--ink:#182a25;--muted:#52655d;--border:#d6dfd9;--accent:#17624d;--strong:#0d4736;--accent-text:#fff;--focus:#017f72;--warning:#714c15;--warn-bg:#fff5e1;--warn-border:#ead39b;--shadow:0 20px 70px #2545340c;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#111a18;--panel:#1b2824;--panel2:#1b322a;--ink:#eef5f0;--muted:#b1c3ba;--border:#394b43;--accent:#93e4c2;--strong:#b8f4da;--accent-text:#12251e;--focus:#83e7c9;--warning:#ffe1a4;--warn-bg:#342d20;--warn-border:#786438;--shadow:0 20px 70px #0003}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,textarea,input{font:inherit}button,a,input,summary,textarea{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--focus)}a{color:var(--accent);text-underline-offset:3px}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.48}button:enabled:hover{filter:brightness(.94)}.shell{max-width:1140px;padding:0 28px;margin:auto}.top{border-bottom:1px solid var(--border);background:var(--panel)}.top-inner{min-height:72px;display:flex;justify-content:space-between;align-items:center;gap:24px}.brand{display:flex;align-items:center;text-decoration:none;font-size:23px;font-weight:800;letter-spacing:-1px;color:var(--ink);gap:0}.brand>span:last-child{color:var(--accent)}.mark{width:33px;height:34px;display:grid;place-items:center;border:2px solid var(--accent);border-radius:10px 10px 15px 15px;margin-right:11px;position:relative}.mark span{width:15px;height:8px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg);margin-top:-4px}.top nav,.actions,.lang{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.source{font-size:13px;font-weight:650;text-decoration:none}.lang{gap:0;border:1px solid var(--border);border-radius:8px;padding:3px}.lang button{background:transparent;color:var(--muted);border:0;border-radius:5px;padding:5px 10px;font-size:12px;font-weight:750}.lang button[aria-pressed=true]{color:var(--accent-text);background:var(--accent)}.intro{max-width:800px;padding:51px 0 35px}.privacy{display:inline-flex;align-items:center;gap:9px;color:var(--accent);font-weight:700;font-size:13px}.privacy>span:first-child{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--panel2)}h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.065em;line-height:1.06;margin:11px 0 15px;white-space:pre-line}h1::first-line{color:var(--ink)}.intro p{font-size:17px;color:var(--muted);max-width:690px}.workspace{border:1px solid var(--border);background:var(--panel);border-radius:19px;padding:26px;box-shadow:var(--shadow)}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:21px}h2{font-size:23px;letter-spacing:-.03em}h3{font-size:16px;letter-spacing:-.01em}.muted{color:var(--muted);font-size:13px}.fine{font-size:12px}.primary,.secondary,.quiet{border-radius:8px;border:1px solid transparent;font-weight:700;padding:10px 15px;font-size:13px;min-height:41px;white-space:normal}.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}.secondary{color:var(--ink);background:var(--panel);border-color:var(--border)}.quiet{color:var(--accent);background:transparent}.quiet:hover{text-decoration:underline}.small{font-size:12px;padding:4px 0;min-height:0}.editors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.editor{border:1px solid var(--border);border-radius:11px;overflow:hidden;background:var(--bg);min-width:0}.editor.output{background:var(--panel2)}.editor-head,.editor-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;flex-wrap:wrap}.editor-head{border-bottom:1px solid var(--border)}.editor-foot{border-top:1px solid var(--border);min-height:46px}.editor-head label{font-weight:750;font-size:13px}.counter{font:11px var(--mono);color:var(--muted)}textarea{width:100%;line-height:1.6;border:0;color:var(--ink);background:transparent;font-family:var(--mono);font-size:13px;resize:vertical;min-width:0;display:block}textarea::placeholder{color:var(--muted);opacity:.83}.editor textarea{height:280px;min-height:180px;padding:15px;outline-offset:-4px}.controls{display:grid;grid-template-columns:minmax(0,1fr) 230px;align-items:start;gap:30px;margin-top:22px}.controls details{border-right:1px solid var(--border);padding-right:26px}summary{cursor:pointer;font-weight:750;font-size:14px}.rules{margin:13px 0 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}.rules label,.confirm{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.4}input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;flex-shrink:0;margin:1px 0 0}.custom-label{font-size:12px;display:block;font-weight:700;margin-bottom:7px}#custom{min-height:55px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:8px 10px;margin-bottom:5px}.run{display:flex;flex-direction:column;gap:9px}.run .primary{font-size:15px;min-height:48px}.status{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.status.error{color:var(--warning);font-weight:650}.results{border-top:1px solid var(--border);padding-top:21px;margin-top:24px}.result-head{display:flex;justify-content:space-between;align-items:center;gap:14px}.stat{display:flex;gap:5px;align-items:baseline;color:var(--accent);flex-wrap:wrap}.stat strong{font-size:32px;line-height:1;letter-spacing:-.05em}.stat span{font-size:12px}.breakdown{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:8px;margin:14px 0}.breakdown li{font-size:12px;border:1px solid var(--border);padding:7px 10px;border-radius:6px;color:var(--muted)}.breakdown strong{color:var(--ink);margin-right:6px}.warning{padding:12px 14px;border:1px solid var(--warn-border);background:var(--warn-bg);color:var(--warning);border-radius:8px;font-size:13px}.confirm{margin-top:16px}.export{margin-top:15px}.information{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:30px 0}.information article{padding:16px 0}.information p{font-size:13px;color:var(--muted);margin:7px 0}.information a{font-size:13px;font-weight:700}footer{border-top:1px solid var(--border);padding:17px 0 32px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:var(--muted);font-size:12px}.skip{position:absolute;left:12px;top:-100px;background:var(--panel);padding:12px;z-index:5}.skip:focus{top:12px} [hidden]{display:none!important}
+@media(max-width:800px){.shell{padding:0 20px}.workspace{padding:18px}.controls{grid-template-columns:1fr}.controls details{border:0;padding-right:0}.run{gap:7px}.information{gap:17px}.editor textarea{height:240px}.intro{padding-top:35px}}
+@media(max-width:620px){.shell{padding:0 14px}.top-inner{gap:10px;min-height:64px}.brand{font-size:20px}.mark{width:27px;height:28px;margin-right:7px}.top nav{gap:6px}.source{font-size:11px}.toolbar{align-items:flex-start;flex-direction:column}.workspace{border-radius:13px;padding:14px}.editors,.rules,.information{grid-template-columns:1fr}.rules{gap:10px}.editor textarea{height:225px}.result-head{align-items:flex-start;flex-direction:column}.intro{padding:30px 0 23px}.information{gap:0;padding:17px 0}.information article{padding:11px 0}.export button{flex:1}.editor-foot .muted{font-size:11px}.top .source{max-width:80px}.top nav{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+  <a class="skip" href="#workspace" data-i18n="skip">Saltar a la herramienta</a>
+  <header class="top"><div class="shell top-inner">
+    <a href="#" class="brand"><span class="mark" aria-hidden="true"><span></span></span>Cautela<span>Text</span></a>
+    <nav aria-label="Language and source">
+      <div class="lang"><button type="button" id="es" aria-pressed="true">ES</button><button type="button" id="en" aria-pressed="false">EN</button></div>
+      <a class="source" href="https://github.com/bryanpdro-bit/CautelaText" rel="noreferrer" target="_blank" data-i18n="source">Código fuente ↗</a>
+    </nav>
+  </div></header>
+  <main class="shell">
+    <section class="intro">
+      <div class="privacy"><span aria-hidden="true"></span><span data-i18n="local">Procesamiento local · Sin cuentas</span></div>
+      <h1 data-i18n="hero">Comparte el texto.<br> No tus secretos.</h1>
+      <p data-i18n="intro">Oculta posibles credenciales y datos personales antes de pegarlos en un chat, foro o informe de errores.</p>
+    </section>
+    <section class="workspace" id="workspace" aria-label="Text redaction">
+      <div class="toolbar">
+        <div><h2 data-i18n="workspace">Limpiar texto</h2><p class="muted" data-i18n="workspaceHint">Las reglas se ejecutan únicamente en este dispositivo.</p></div>
+        <div class="actions"><button id="sample" class="secondary" type="button" data-i18n="sample">Probar ejemplo</button><button id="clear" class="quiet" type="button" data-i18n="clear">Vaciar todo</button></div>
+      </div>
+      <div class="editors">
+        <div class="editor">
+          <div class="editor-head"><label for="input" data-i18n="original">Texto original</label><span class="counter" id="char-count">0 / 250 000</span></div>
+          <textarea id="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-placeholder="inputHint" placeholder="Pega aquí un registro, correo o fragmento de código..."></textarea>
+          <div class="editor-foot"><input type="file" id="file" accept=".txt,.log,.json,.env,.csv,.yaml,.yml,.md,.ini,.conf,text/*,application/json" hidden><button id="open-file" class="quiet small" type="button" data-i18n="file">Abrir archivo de texto</button><span class="muted" data-i18n="limit">Máx. 250 000 caracteres</span></div>
+        </div>
+        <div class="editor output">
+          <div class="editor-head"><label for="output" data-i18n="redacted">Texto redactado</label><span class="counter" id="result-state" data-i18n="waiting">Sin analizar</span></div>
+          <textarea id="output" readonly autocomplete="off" spellcheck="false" data-placeholder="outputHint" placeholder="El resultado aparecerá aquí. Revisa antes de compartirlo."></textarea>
+          <div class="editor-foot"><span class="muted" data-i18n="irreversible">Sin mapa de recuperación</span><span class="counter" id="output-count">0</span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <details open id="rules">
+          <summary data-i18n="rules">Qué ocultar</summary>
+          <div class="rules">
+            <label><input type="checkbox" data-rule="secret" checked><span data-i18n="secret">Claves y tokens conocidos</span></label>
+            <label><input type="checkbox" data-rule="auth" checked><span data-i18n="auth">Autenticación y sesiones</span></label>
+            <label><input type="checkbox" data-rule="privateKey" checked><span data-i18n="privateKey">Llaves privadas PEM</span></label>
+            <label><input type="checkbox" data-rule="credential" checked><span data-i18n="credential">Credenciales y configuración</span></label>
+            <label><input type="checkbox" data-rule="email" checked><span data-i18n="email">Correos electrónicos</span></label>
+            <label><input type="checkbox" data-rule="ip"><span data-i18n="ip">Direcciones IPv4</span></label>
+          </div>
+          <label class="custom-label" for="custom" data-i18n="customTitle">Términos propios (opcional)</label>
+          <textarea id="custom" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-placeholder="customHint" placeholder="Un término exacto por línea (máx. 20)"></textarea>
+          <p class="muted fine" data-i18n="customNote">Coincidencia literal y sensible a mayúsculas. Útil para nombres, dominios internos o identificadores.</p>
+        </details>
+        <div class="run">
+          <button id="analyze" class="primary" type="button" data-i18n="analyze">Analizar y ocultar →</button>
+          <p class="status" id="status" role="status" aria-live="polite" data-i18n="ready">Añade texto para empezar.</p>
+        </div>
+      </div>
+      <div class="results" id="results" hidden>
+        <div class="result-head"><div><h3 data-i18n="summary">Resumen de detección</h3><p class="muted" data-i18n="countsNote">Coincidencias fusionadas; no se muestran los valores originales.</p></div><div class="stat"><strong id="total">0</strong><span data-i18n="masked">elementos ocultados</span></div></div>
+        <ul id="breakdown" class="breakdown" aria-label="Detection counts"></ul>
+        <p class="warning" data-i18n="warn">La detección es heurística: un resultado sin coincidencias no garantiza que el texto sea seguro. Revisa el resultado, incluidos datos que no reconoce esta herramienta.</p>
+        <label class="confirm"><input id="reviewed" type="checkbox"><span data-i18n="reviewed">He revisado el resultado y entiendo que podrían quedar datos sensibles.</span></label>
+        <div class="actions export"><button id="copy" class="primary" type="button" disabled data-i18n="copy">Copiar resultado</button><button id="download" class="secondary" type="button" disabled data-i18n="download">Descargar .txt</button></div>
+      </div>
+    </section>
+    <section class="information">
+      <article><h3 data-i18n="privacyTitle">Privacidad por diseño</h3><p data-i18n="privacyText">Sin envíos, almacenamiento persistente, telemetría ni dependencias externas. El texto permanece en la página hasta que lo borres o cierres.</p></article>
+      <article><h3 data-i18n="offlineTitle">Funciona sin internet</h3><p data-i18n="offlineText">Descarga esta aplicación HTML y ábrela en un navegador moderno, incluso sin conexión.</p><a id="offline" href="index.html" download="CautelaText.html" data-i18n="offlineLink">Descargar aplicación HTML ↓</a></article>
+      <article><h3 data-i18n="limitsTitle">Una ayuda, no una garantía</h3><p data-i18n="limitsText">No valida tokens, no reconoce todos los formatos y no protege de extensiones o dispositivos comprometidos. Si una clave ya se filtró, revócala.</p></article>
+    </section>
+    <footer><span>CautelaText · MIT · v0.1.0</span><span data-i18n="footer">Proyecto independiente de código abierto.</span><a href="https://github.com/bryanpdro-bit/CautelaText/issues" rel="noreferrer" target="_blank" data-i18n="feedback">Enviar comentarios ↗</a></footer>
+  </main>
+  <noscript><p>JavaScript is required for local redaction. / Se requiere JavaScript para redactar localmente.</p></noscript>
+  <script>"use strict";
+(()=>{
+// CautelaText — local, heuristic text redaction. No network or storage.
+const LIMITS = Object.freeze({ input: 250_000, terms: 20, termLength: 200, matches: 20_000 });
+const CATEGORIES = Object.freeze(["secret", "auth", "privateKey", "credential", "email", "ip", "custom"]);
+const PLACEHOLDER = /\[REDACTED:[A-Z_]+\]/g;
+const LABELS = Object.freeze({secret:"SECRET", auth:"AUTH", privateKey:"PRIVATE_KEY", credential:"CREDENTIAL", email:"EMAIL", ip:"IP", custom:"CUSTOM"});
+// All formats are heuristics, not token validators. No real credentials in tests.
+const RULES = [
+  {cat:"privateKey", re:/-----BEGIN (?:[A-Z0-9][A-Z0-9 ]{0,50} )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z0-9][A-Z0-9 ]{0,50} )?PRIVATE KEY-----|$)/gd},
+  {cat:"auth", re:/\b(?:Bearer|Basic)[ \t]+(?<value>[A-Za-z0-9._~+\/-]+=*)/gdi},
+  {cat:"auth", re:/^[ \t]*(?:Cookie|Set-Cookie)\s*:[ \t]*(?<value>[^\r\n]+)/gdmi},
+  {cat:"credential", re:/\b[a-z][a-z0-9+.-]{1,30}:\/\/(?<value>[^\s/@?#]+:[^\s/@?#]+)@/gdi},
+  {cat:"secret", re:/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|(?:AKIA|ASIA)[A-Z0-9]{16}|AIza[A-Za-z0-9_-]{35})(?![A-Za-z0-9_-])/gd},
+  {cat:"auth", re:/\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}(?![A-Za-z0-9_-])/gd},
+  {cat:"email", re:/\b[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}\.){1,10}[A-Za-z]{2,63}\b/gd},
+  {cat:"ip", re:/\b(?:\d{1,3}\.){3}\d{1,3}\b/gd, validate:s=>s.split(".").every(p=>Number(p)<=255)},
+];
+
+// Recognize common environment, JSON, YAML, query string and config assignments.
+// Quoted values preserve quote delimiters and escaped characters; unquoted values
+// extend conservatively to the end of the line. The rule does not parse languages.
+const KEY = "(?:[a-z0-9]+[_-])*(?:api[_-]?key|access[_-]?key(?:[_-]?id)?|secret(?:[_-]?key)?|client[_-]?secret|password|passwd|pwd|(?:access|refresh|auth|session|id|csrf|private)[_-]?token|token|session[_-]?id|authorization|credential(?:s)?|contrase(?:ñ|n)a|clave[_-]?api|database[_-]?url|db[_-]?url|connection[_-]?string|cookie)";
+const KEY_PREFIX = "(?:^|[^\\p{L}\\p{N}_-])(?:\"|')?" + KEY + "(?:\"|')?[ \\t]*[:=][ \\t]*";
+const ASSIGN = [
+  new RegExp(KEY_PREFIX + '"(?<value>(?:\\\\[^\\r\\n]|[^"\\\\\\r\\n])*)"', "gdiu"),
+  new RegExp(KEY_PREFIX + "'(?<value>(?:\\\\[^\\r\\n]|[^'\\\\\\r\\n])*)'", "gdiu"),
+  new RegExp(KEY_PREFIX + `(?<value>[^"'\\s][^\\r\\n]*)`, "gdiu"),
+  new RegExp(KEY_PREFIX + '"(?<value>(?:\\\\[^\\r\\n]|[^"\\\\\\r\\n])*)(?=\\r?\\n|$)', "gdiu"),
+  new RegExp(KEY_PREFIX + "'(?<value>(?:\\\\[^\\r\\n]|[^'\\\\\\r\\n])*)(?=\\r?\\n|$)", "gdiu"),
+];
+
+class RedactionError extends Error {
+  constructor(code) { super(code); this.name = "RedactionError"; this.code = code; }
+}
+
+function parseTerms(text) {
+  if (typeof text !== "string") throw new RedactionError("terms");
+  const terms = [...new Set(text.split(/\r?\n/).filter(t => t.trim().length))];
+  if (terms.length > LIMITS.terms || terms.some(t => t.length > LIMITS.termLength)) throw new RedactionError("terms");
+  return terms;
+}
+
+function redact(text, options = {}) {
+  if (typeof text !== "string" || text.length > LIMITS.input) throw new RedactionError("size");
+  const enabled = new Set(CATEGORIES.filter(cat => options[cat] !== false));
+  // Optional IPv4 redaction defaults off; it can hide diagnostic context.
+  if (options.ip !== true) enabled.delete("ip");
+  const terms = parseTerms(options.customTerms ?? "");
+  const matches = [];
+  const add = (start, end, cat) => {
+    if (end <= start) return;
+    if (matches.length >= LIMITS.matches) throw new RedactionError("matches");
+    matches.push({start, end, cat});
+  };
+
+  for (const {cat, re, validate} of RULES) {
+    if (!enabled.has(cat)) continue;
+    for (const m of text.matchAll(re)) {
+      const [start, end] = m.indices.groups?.value ?? m.indices[0];
+      if (!validate || validate(text.slice(start, end))) add(start, end, cat);
+    }
+  }
+  if (enabled.has("credential")) {
+    for (const re of ASSIGN) {
+      for (const m of text.matchAll(re)) {
+        const [start, rawEnd] = m.indices.groups.value;
+        let end = rawEnd;
+        // Do not remove layout whitespace outside the value.
+        if (re === ASSIGN[2]) while (end > start && /[ \t]/.test(text[end - 1])) end--;
+        add(start, end, "credential");
+      }
+    }
+  }
+  if (enabled.has("custom")) {
+    for (const term of terms) {
+      let at = 0;
+      while ((at = text.indexOf(term, at)) !== -1) {
+        add(at, at + term.length, "custom");
+        at++; // Include overlaps.
+      }
+    }
+  }
+
+  // Ignore matches fully inside our already-redacted markers. Only exact marker
+  // text is exempt; a larger match that contains a marker is still redacted.
+  const existing = Array.from(text.matchAll(PLACEHOLDER), m => ({start:m.index, end:m.index + m[0].length}));
+  matches.sort((a,b) => a.start-b.start || b.end-a.end || CATEGORIES.indexOf(a.cat)-CATEGORIES.indexOf(b.cat));
+  const merged = [];
+  let p = 0;
+  for (const m of matches) {
+    while (p < existing.length && existing[p].end <= m.start) p++;
+    if (p < existing.length && existing[p].start <= m.start && existing[p].end >= m.end) continue;
+    const last = merged.at(-1);
+    if (last && m.start < last.end) {
+      last.end = Math.max(last.end, m.end);
+      // Prefer explicit custom/structured types, with deterministic priority.
+      const priority = ["privateKey","custom","credential","auth","secret","email","ip"];
+      if (priority.indexOf(m.cat) < priority.indexOf(last.cat)) last.cat = m.cat;
+    } else merged.push({...m});
+  }
+
+  const counts = Object.fromEntries(CATEGORIES.map(cat => [cat,0]));
+  const pieces = [];
+  let cursor = 0;
+  for (const range of merged) {
+    counts[range.cat]++;
+    pieces.push(text.slice(cursor, range.start), "[REDACTED:" + LABELS[range.cat] + "]");
+    cursor = range.end;
+  }
+  pieces.push(text.slice(cursor));
+  // Never return raw match strings, offsets, or a mapping to original values.
+  return {text:pieces.join(""), total:merged.length, counts};
+}
+
+
+const UI = {
+  es: {
+    skip:"Saltar a la herramienta",source:"Código fuente ↗",local:"Procesamiento local · Sin cuentas",
+    hero:"Comparte el texto.\nNo tus secretos.",intro:"Oculta posibles credenciales y datos personales antes de pegarlos en un chat, foro o informe de errores.",
+    workspace:"Limpiar texto",workspaceHint:"Las reglas se ejecutan únicamente en este dispositivo.",sample:"Probar ejemplo",clear:"Vaciar todo",
+    original:"Texto original",redacted:"Texto redactado",inputHint:"Pega aquí un registro, correo o fragmento de código...",outputHint:"El resultado aparecerá aquí. Revisa antes de compartirlo.",
+    file:"Abrir archivo de texto",limit:"Máx. 250 000 caracteres",waiting:"Sin analizar",done:"Analizado",irreversible:"Sin mapa de recuperación",
+    rules:"Qué ocultar",secret:"Claves y tokens conocidos",auth:"Autenticación y sesiones",privateKey:"Llaves privadas PEM",credential:"Credenciales y configuración",email:"Correos electrónicos",ip:"Direcciones IPv4",custom:"Términos propios",
+    customTitle:"Términos propios (opcional)",customHint:"Un término exacto por línea (máx. 20)",customNote:"Coincidencia literal y sensible a mayúsculas. Útil para nombres, dominios internos o identificadores.",
+    analyze:"Analizar y ocultar →",ready:"Añade texto para empezar.",changed:"Texto o reglas modificados. Vuelve a analizar.",empty:"Añade texto antes de analizar.",size:"El texto excede el límite de 250 000 caracteres.",terms:"Usa hasta 20 términos propios de hasta 200 caracteres cada uno.",matches:"Demasiadas coincidencias. Divide el texto en fragmentos más pequeños.",unexpected:"No se pudo analizar. No se generó ningún resultado.",fileError:"No se pudo abrir el archivo de texto.",fileLarge:"El archivo supera 1 MB o el límite de caracteres.",fileLoaded:"Archivo leído en memoria. Puedes analizarlo.",clearDone:"Los campos y resultados se han vaciado.",sampleLoaded:"Ejemplo ficticio cargado. Analízalo para ver cómo funciona.",
+    summary:"Resumen de detección",countsNote:"Coincidencias fusionadas; no se muestran los valores originales.",masked:"elementos ocultados",warn:"La detección es heurística: un resultado sin coincidencias no garantiza que el texto sea seguro. Revisa el resultado, incluidos datos que no reconoce esta herramienta.",
+    reviewed:"He revisado el resultado y entiendo que podrían quedar datos sensibles.",copy:"Copiar resultado",download:"Descargar .txt",copied:"Resultado copiado al portapapeles.",copyFallback:"Resultado seleccionado. Usa Ctrl+C o ⌘C para copiarlo.",downloaded:"Descarga del resultado iniciada.",found:"Análisis completado. Revisa el resultado.",none:"No se detectaron coincidencias. Revisa cuidadosamente el texto.",
+    privacyTitle:"Privacidad por diseño",privacyText:"Sin envíos, almacenamiento persistente, telemetría ni dependencias externas. El texto permanece en la página hasta que lo borres o cierres.",
+    offlineTitle:"Funciona sin internet",offlineText:"Descarga esta aplicación HTML y ábrela en un navegador moderno, incluso sin conexión.",offlineLink:"Descargar aplicación HTML ↓",
+    limitsTitle:"Una ayuda, no una garantía",limitsText:"No valida tokens, no reconoce todos los formatos y no protege de extensiones o dispositivos comprometidos. Si una clave ya se filtró, revócala.",
+    footer:"Proyecto independiente de código abierto.",feedback:"Enviar comentarios ↗",workspaceAria:"Redacción de texto",languageAria:"Idioma y código fuente",countsAria:"Recuento de coincidencias"
+  },
+  en: {
+    skip:"Skip to tool",source:"Source code ↗",local:"Local processing · No accounts",
+    hero:"Share the text.\nNot your secrets.",intro:"Mask potential credentials and personal information before pasting into a chat, forum or bug report.",
+    workspace:"Clean text",workspaceHint:"Detection rules run only on this device.",sample:"Try example",clear:"Clear everything",
+    original:"Original text",redacted:"Redacted text",inputHint:"Paste a log, email or code snippet here...",outputHint:"The result appears here. Review it before sharing.",
+    file:"Open text file",limit:"Max. 250,000 characters",waiting:"Not analyzed",done:"Analyzed",irreversible:"No recovery map",
+    rules:"What to redact",secret:"Known keys and tokens",auth:"Authentication and sessions",privateKey:"PEM private keys",credential:"Credentials and configuration",email:"Email addresses",ip:"IPv4 addresses",custom:"Custom terms",
+    customTitle:"Custom terms (optional)",customHint:"One exact term per line (max. 20)",customNote:"Literal, case-sensitive matching. Useful for names, internal domains or identifiers.",
+    analyze:"Analyze & redact →",ready:"Add text to get started.",changed:"Text or rules have changed. Analyze again.",empty:"Add text before analyzing.",size:"Text exceeds the 250,000-character limit.",terms:"Use up to 20 custom terms of no more than 200 characters each.",matches:"Too many matches. Split the text into smaller pieces.",unexpected:"Analysis failed. No result was generated.",fileError:"Could not open the text file.",fileLarge:"File exceeds 1 MB or the character limit.",fileLoaded:"File read into memory. Ready to analyze.",clearDone:"All fields and results have been cleared.",sampleLoaded:"Fictional example loaded. Analyze it to see how the tool works.",
+    summary:"Detection summary",countsNote:"Overlapping matches are merged; original match values are not shown.",masked:"items masked",warn:"Detection is heuristic: no matches does not mean the text is safe. Review your result, including information this tool does not recognize.",
+    reviewed:"I reviewed the result and understand that sensitive data may remain.",copy:"Copy result",download:"Download .txt",copied:"Result copied to your clipboard.",copyFallback:"Result selected. Use Ctrl+C or ⌘C to copy.",downloaded:"Result download started.",found:"Analysis complete. Review your result.",none:"No matches detected. Review the text carefully.",
+    privacyTitle:"Privacy by design",privacyText:"No uploads, persistent storage, telemetry or external dependencies. Text stays in the page until you clear or close it.",
+    offlineTitle:"Works offline",offlineText:"Download this HTML application and open it in a modern browser, even without internet access.",offlineLink:"Download HTML app ↓",
+    limitsTitle:"An aid, not a guarantee",limitsText:"It does not validate tokens, recognize every format or protect against compromised extensions or devices. Revoke any credentials already exposed.",
+    footer:"Independent open-source project.",feedback:"Send feedback ↗",workspaceAria:"Text redaction",languageAria:"Language and source code",countsAria:"Detection counts"
+  }
+};
+const $ = id => document.getElementById(id);
+const input = $("input"), output = $("output"), custom = $("custom");
+const checkboxes = [...document.querySelectorAll("[data-rule]")];
+let language = navigator.language?.toLowerCase().startsWith("es") ? "es" : "en";
+let statusKey = "ready", statusError = false, result = null, epoch = 0;
+const tr = key => UI[language][key] ?? key;
+
+function setStatus(key, error = false) {
+  statusKey = key; statusError = error;
+  $("status").textContent = tr(key);
+  $("status").classList.toggle("error", error);
+}
+function counters() {
+  $("char-count").textContent = input.value.length.toLocaleString(language) + " / " + LIMITS.input.toLocaleString(language);
+  $("output-count").textContent = output.value.length.toLocaleString(language);
+}
+function exportState() {
+  const enabled = Boolean(result && $("reviewed").checked);
+  $("copy").disabled = !enabled; $("download").disabled = !enabled;
+}
+function renderCounts() {
+  $("breakdown").replaceChildren();
+  if (!result) return;
+  $("total").textContent = result.total.toLocaleString(language);
+  for (const cat of CATEGORIES) {
+    if (!result.counts[cat]) continue;
+    const li = document.createElement("li"), number = document.createElement("strong");
+    number.textContent = String(result.counts[cat]); li.append(number, document.createTextNode(tr(cat)));
+    $("breakdown").append(li);
+  }
+}
+function translate() {
+  document.documentElement.lang = language;
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = tr(el.dataset.i18n);
+  for (const el of document.querySelectorAll("[data-placeholder]")) el.placeholder = tr(el.dataset.placeholder);
+  document.querySelector("nav").setAttribute("aria-label",tr("languageAria"));
+  $("workspace").setAttribute("aria-label",tr("workspaceAria")); $("breakdown").setAttribute("aria-label",tr("countsAria"));
+  $("es").setAttribute("aria-pressed", String(language === "es"));
+  $("en").setAttribute("aria-pressed", String(language === "en"));
+  document.title = "CautelaText — " + (language === "es" ? "Redacción local de texto" : "Local text redaction");
+  $("result-state").textContent = tr(result ? "done" : "waiting");
+  setStatus(statusKey,statusError); renderCounts(); counters(); exportState();
+}
+function invalidate(key = "changed") {
+  epoch++;
+  result = null; output.value = ""; $("results").hidden = true; $("reviewed").checked = false;
+  $("result-state").textContent = tr("waiting"); $("total").textContent = "0"; $("breakdown").replaceChildren();
+  counters(); exportState(); setStatus(key);
+}
+function clearAll() {
+  input.value = ""; custom.value = ""; $("file").value = "";
+  checkboxes.forEach(el => el.checked = el.dataset.rule !== "ip");
+  invalidate("clearDone");
+}
+function analyze() {
+  invalidate("ready");
+  if (!input.value.trim()) return setStatus("empty",true);
+  const opts = Object.fromEntries(checkboxes.map(el=>[el.dataset.rule,el.checked]));
+  opts.customTerms = custom.value;
+  try {
+    result = redact(input.value,opts);
+    output.value = result.text;
+    $("result-state").textContent = tr("done"); $("results").hidden = false;
+    renderCounts(); counters(); setStatus(result.total ? "found" : "none");
+  } catch (error) {
+    setStatus(error instanceof RedactionError ? error.code : "unexpected", true);
+  }
+  exportState();
+}
+
+input.addEventListener("input",()=>invalidate());
+custom.addEventListener("input",()=>invalidate());
+checkboxes.forEach(el=>el.addEventListener("change",()=>invalidate()));
+$("analyze").addEventListener("click",analyze);
+$("reviewed").addEventListener("change",exportState);
+$("clear").addEventListener("click",()=>{clearAll();input.focus();});
+$("sample").addEventListener("click",()=>{
+  clearAll();
+  input.value = [
+    "[demo] Request failed with HTTP 401",
+    "API_KEY=fictional-demo-not-a-real-key",
+    "DB_PASSWORD=\"sample password, only for a demo\"",
+    "Authorization: Bearer fictional-demo-session",
+    "Contact: demo@example.invalid",
+    "Debug server: 192.0.2.10",
+    "Internal project: DEMO-PROJECT",
+    "Status: authentication unsuccessful; retry after checking configuration."
+  ].join("\n");
+  custom.value = "DEMO-PROJECT"; invalidate("sampleLoaded"); input.focus();
+});
+$("open-file").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change", async()=>{
+  const file = $("file").files?.[0]; $("file").value = "";
+  if (!file) return;
+  invalidate("ready");
+  const ticket = epoch;
+  if (file.size > 1_000_000) return setStatus("fileLarge",true);
+  try {
+    const text = await file.text();
+    if (ticket !== epoch) return;
+    if (text.length > LIMITS.input) return setStatus("fileLarge",true);
+    // Fail closed for common binary input; do not display binary content.
+    if (text.includes("\u0000")) return setStatus("fileError",true);
+    input.value = text; invalidate("fileLoaded");
+  } catch { if (ticket === epoch) setStatus("fileError",true); }
+});
+$("copy").addEventListener("click", async()=>{
+  if (!result || !$("reviewed").checked) return;
+  const ticket = epoch;
+  try {
+    await navigator.clipboard.writeText(result.text);
+    if (ticket === epoch) setStatus("copied");
+  } catch {
+    if (ticket !== epoch) return;
+    output.focus(); output.select(); setStatus("copyFallback");
+  }
+});
+$("download").addEventListener("click",()=>{
+  if (!result || !$("reviewed").checked) return;
+  const url = URL.createObjectURL(new Blob([result.text],{type:"text/plain;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url; link.download = "cautelatext-redacted.txt";
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000); setStatus("downloaded");
+});
+for (const lang of ["es","en"]) $(lang).addEventListener("click",()=>{language=lang;translate();});
+if (location.protocol === "file:") $("offline").hidden = true;
+window.addEventListener("pagehide",clearAll);
+window.addEventListener("pageshow",event=>{if(event.persisted)clearAll();});
+translate();
+
+})();
+</script>
+</body>
+</html>

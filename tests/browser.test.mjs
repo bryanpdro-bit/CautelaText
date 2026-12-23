@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {readFile} from "node:fs/promises";
+import {chromium} from "playwright";
+const htmlURL=new URL("../index.html",import.meta.url);
+const html=await readFile(htmlURL,"utf8");
+const requests=[];
+const server=createServer((req,res)=>{
+  requests.push(req.url);
+  if(req.url!=="/" && req.url!=="/index.html"){res.writeHead(404);res.end();return;}
+  res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"});res.end(html);
+});
+await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+const origin="http://127.0.0.1:"+server.address().port;
+let browser;
+try{
+  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
+  const context=await browser.newContext({locale:"es-PE",viewport:{width:1440,height:1000},acceptDownloads:true,permissions:["clipboard-read","clipboard-write"]});
+  const page=await context.newPage();
+  const errors=[],external=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  page.on("console",msg=>{if(msg.type()==="error")errors.push(msg.text());});
+  await context.route("**/*",route=>{
+    if(route.request().url().startsWith(origin+"/") || route.request().url().startsWith("file:")) return route.continue();
+    external.push(route.request().url());return route.abort();
+  });
+  await page.goto(origin+"/");
+  const $=id=>page.locator("#"+id);
+  assert.match(await page.locator("h1").innerText(),/secretos/);
+  assert.equal(await $("results").isVisible(),false);
+  await $("sample").click();await $("analyze").click();
+  assert.equal(await $("total").innerText(),"5");
+  const masked=await $("output").inputValue();
+  assert.doesNotMatch(masked,/fictional-demo-not-a-real-key|sample password|fictional-demo-session|demo@example.invalid|DEMO-PROJECT/);
+  assert.match(masked,/192\.0\.2\.10/);
+  assert.equal(await $("copy").isDisabled(),true);
+  await $("reviewed").check();assert.equal(await $("copy").isDisabled(),false);
+  await $("copy").click();
+  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),masked);
+  let d=page.waitForEvent("download");await $("download").click();
+  assert.equal(await readFile(await (await d).path(),"utf8"),masked);
+  await page.locator('[data-rule="ip"]').check();
+  assert.equal(await $("output").inputValue(),"");assert.equal(await $("download").isDisabled(),true);
+  await $("analyze").click();assert.equal(await $("total").innerText(),"6");
+  assert.doesNotMatch(await $("output").inputValue(),/192\.0\.2\.10/);
+  await $("en").click();assert.match(await page.locator("h1").innerText(),/Not your secrets/);
+  assert.equal(await $("total").innerText(),"6");
+  await $("clear").click();assert.equal(await $("input").inputValue(),"");assert.equal(await $("custom").inputValue(),"");
+  const attack='<img src="https://example.invalid/exfil" onerror="alert(1)">\npassword=fictional\n<script>alert(1)</script>';
+  await $("input").fill(attack);await $("analyze").click();
+  assert.equal(await page.locator("img").count(),0);assert.match(await $("output").inputValue(),/<script>/);
+  assert.doesNotMatch(await $("output").inputValue(),/password=fictional/);
+  await $("reviewed").check();await $("input").fill("No known credentials");
+  assert.equal(await $("results").isVisible(),false);assert.equal(await $("copy").isDisabled(),true);
+  await $("analyze").click();assert.equal(await $("total").innerText(),"0");
+  assert.match(await $("status").innerText(),/No matches/);
+  assert.equal(await $("copy").isDisabled(),true);
+  await $("file").setInputFiles({name:"demo.txt",mimeType:"text/plain",buffer:Buffer.from("PASSWORD=file-fictional\nstatus=ok")});
+  await page.waitForFunction(()=>document.getElementById("input").value.includes("file-fictional"));
+  await $("analyze").click();assert.match(await $("output").inputValue(),/PASSWORD=\[REDACTED:CREDENTIAL\]/);
+  await $("custom").fill(Array.from({length:21},(_,i)=>"custom-"+i).join("\n"));
+  await $("analyze").click();assert.equal(await $("results").isVisible(),false);assert.match(await $("status").innerText(),/20 custom terms/);
+  await $("clear").click();
+  await $("input").fill("x".repeat(250001));await $("analyze").click();assert.match(await $("status").innerText(),/250,000/);
+  await $("clear").click();
+  await page.setViewportSize({width:375,height:812});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await $("sample").click();await $("analyze").click();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  // The exact same single-file artifact must work on file:// with no server.
+  await page.goto(htmlURL.href);await $("sample").click();await $("analyze").click();
+  assert.equal(await $("total").innerText(),"5");
+  assert.equal(await $("offline").isVisible(),false);
+  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+  assert.ok(requests.every(path=>path==="/"||path==="/index.html"));
+  console.log("Browser integration passed: demo, overlap counts, copy, download, stale output, bilingual UI, XSS-as-text, no matches, file import, limits, mobile, offline file and no external requests.");
+}finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}

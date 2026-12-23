@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="__CSP__">
+  <meta name="description" content="CautelaText: an open-source, local-first tool to redact sensitive information from text before sharing it.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <title>CautelaText — Text redaction, on your device</title>
+  <style>__CSS__</style>
+</head>
+<body>
+  <a class="skip" href="#workspace" data-i18n="skip">Saltar a la herramienta</a>
+  <header class="top"><div class="shell top-inner">
+    <a href="#" class="brand"><span class="mark" aria-hidden="true"><span></span></span>Cautela<span>Text</span></a>
+    <nav aria-label="Language and source">
+      <div class="lang"><button type="button" id="es" aria-pressed="true">ES</button><button type="button" id="en" aria-pressed="false">EN</button></div>
+      <a class="source" href="https://github.com/bryanpdro-bit/CautelaText" rel="noreferrer" target="_blank" data-i18n="source">Código fuente ↗</a>
+    </nav>
+  </div></header>
+  <main class="shell">
+    <section class="intro">
+      <div class="privacy"><span aria-hidden="true"></span><span data-i18n="local">Procesamiento local · Sin cuentas</span></div>
+      <h1 data-i18n="hero">Comparte el texto.<br> No tus secretos.</h1>
+      <p data-i18n="intro">Oculta posibles credenciales y datos personales antes de pegarlos en un chat, foro o informe de errores.</p>
+    </section>
+    <section class="workspace" id="workspace" aria-label="Text redaction">
+      <div class="toolbar">
+        <div><h2 data-i18n="workspace">Limpiar texto</h2><p class="muted" data-i18n="workspaceHint">Las reglas se ejecutan únicamente en este dispositivo.</p></div>
+        <div class="actions"><button id="sample" class="secondary" type="button" data-i18n="sample">Probar ejemplo</button><button id="clear" class="quiet" type="button" data-i18n="clear">Vaciar todo</button></div>
+      </div>
+      <div class="editors">
+        <div class="editor">
+          <div class="editor-head"><label for="input" data-i18n="original">Texto original</label><span class="counter" id="char-count">0 / 250 000</span></div>
+          <textarea id="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-placeholder="inputHint" placeholder="Pega aquí un registro, correo o fragmento de código..."></textarea>
+          <div class="editor-foot"><input type="file" id="file" accept=".txt,.log,.json,.env,.csv,.yaml,.yml,.md,.ini,.conf,text/*,application/json" hidden><button id="open-file" class="quiet small" type="button" data-i18n="file">Abrir archivo de texto</button><span class="muted" data-i18n="limit">Máx. 250 000 caracteres</span></div>
+        </div>
+        <div class="editor output">
+          <div class="editor-head"><label for="output" data-i18n="redacted">Texto redactado</label><span class="counter" id="result-state" data-i18n="waiting">Sin analizar</span></div>
+          <textarea id="output" readonly autocomplete="off" spellcheck="false" data-placeholder="outputHint" placeholder="El resultado aparecerá aquí. Revisa antes de compartirlo."></textarea>
+          <div class="editor-foot"><span class="muted" data-i18n="irreversible">Sin mapa de recuperación</span><span class="counter" id="output-count">0</span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <details open id="rules">
+          <summary data-i18n="rules">Qué ocultar</summary>
+          <div class="rules">
+            <label><input type="checkbox" data-rule="secret" checked><span data-i18n="secret">Claves y tokens conocidos</span></label>
+            <label><input type="checkbox" data-rule="auth" checked><span data-i18n="auth">Autenticación y sesiones</span></label>
+            <label><input type="checkbox" data-rule="privateKey" checked><span data-i18n="privateKey">Llaves privadas PEM</span></label>
+            <label><input type="checkbox" data-rule="credential" checked><span data-i18n="credential">Credenciales y configuración</span></label>
+            <label><input type="checkbox" data-rule="email" checked><span data-i18n="email">Correos electrónicos</span></label>
+            <label><input type="checkbox" data-rule="ip"><span data-i18n="ip">Direcciones IPv4</span></label>
+          </div>
+          <label class="custom-label" for="custom" data-i18n="customTitle">Términos propios (opcional)</label>
+          <textarea id="custom" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-placeholder="customHint" placeholder="Un término exacto por línea (máx. 20)"></textarea>
+          <p class="muted fine" data-i18n="customNote">Coincidencia literal y sensible a mayúsculas. Útil para nombres, dominios internos o identificadores.</p>
+        </details>
+        <div class="run">
+          <button id="analyze" class="primary" type="button" data-i18n="analyze">Analizar y ocultar →</button>
+          <p class="status" id="status" role="status" aria-live="polite" data-i18n="ready">Añade texto para empezar.</p>
+        </div>
+      </div>
+      <div class="results" id="results" hidden>
+        <div class="result-head"><div><h3 data-i18n="summary">Resumen de detección</h3><p class="muted" data-i18n="countsNote">Coincidencias fusionadas; no se muestran los valores originales.</p></div><div class="stat"><strong id="total">0</strong><span data-i18n="masked">elementos ocultados</span></div></div>
+        <ul id="breakdown" class="breakdown" aria-label="Detection counts"></ul>
+        <p class="warning" data-i18n="warn">La detección es heurística: un resultado sin coincidencias no garantiza que el texto sea seguro. Revisa el resultado, incluidos datos que no reconoce esta herramienta.</p>
+        <label class="confirm"><input id="reviewed" type="checkbox"><span data-i18n="reviewed">He revisado el resultado y entiendo que podrían quedar datos sensibles.</span></label>
+        <div class="actions export"><button id="copy" class="primary" type="button" disabled data-i18n="copy">Copiar resultado</button><button id="download" class="secondary" type="button" disabled data-i18n="download">Descargar .txt</button></div>
+      </div>
+    </section>
+    <section class="information">
+      <article><h3 data-i18n="privacyTitle">Privacidad por diseño</h3><p data-i18n="privacyText">Sin envíos, almacenamiento persistente, telemetría ni dependencias externas. El texto permanece en la página hasta que lo borres o cierres.</p></article>
+      <article><h3 data-i18n="offlineTitle">Funciona sin internet</h3><p data-i18n="offlineText">Descarga esta aplicación HTML y ábrela en un navegador moderno, incluso sin conexión.</p><a id="offline" href="index.html" download="CautelaText.html" data-i18n="offlineLink">Descargar aplicación HTML ↓</a></article>
+      <article><h3 data-i18n="limitsTitle">Una ayuda, no una garantía</h3><p data-i18n="limitsText">No valida tokens, no reconoce todos los formatos y no protege de extensiones o dispositivos comprometidos. Si una clave ya se filtró, revócala.</p></article>
+    </section>
+    <footer><span>CautelaText · MIT · v0.1.0</span><span data-i18n="footer">Proyecto independiente de código abierto.</span><a href="https://github.com/bryanpdro-bit/CautelaText/issues" rel="noreferrer" target="_blank" data-i18n="feedback">Enviar comentarios ↗</a></footer>
+  </main>
+  <noscript><p>JavaScript is required for local redaction. / Se requiere JavaScript para redactar localmente.</p></noscript>
+  <script>__JS__</script>
+</body>
+</html>
