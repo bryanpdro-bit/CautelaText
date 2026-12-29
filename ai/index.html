@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><title>CautelaText AI · Privacidad local</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div><div class="brand">Cautela<span>Text AI</span></div><a href="https://github.com/bryanpdro-bit/CautelaText" rel="noreferrer" target="_blank">Código fuente</a></div></header>
+<main><h1>Comparte el contenido.<br>No los datos privados.</h1><p>Anonimiza texto antes de compartirlo con una IA. No se conecta a chats ni envía información por sí misma.</p>
+<section><h2>1. Preparar texto</h2><div class="grid">
+<div class="field"><label for="input">Original</label><textarea id="input" spellcheck="false" autocomplete="off" maxlength="250000" placeholder="Pega texto aquí…"></textarea></div>
+<div class="field"><label for="output">Anonimizado</label><textarea id="output" readonly spellcheck="false" placeholder="El texto anonimizado aparecerá aquí."></textarea></div></div>
+<div class="actions"><button id="sample">Ejemplo ficticio</button><button id="clear">Borrar sesión</button></div>
+<label for="terms">Nombres u otros términos que quieras sustituir (uno por línea)</label><textarea id="terms" spellcheck="false" autocomplete="off" maxlength="4200" placeholder="Elena Ejemplo"></textarea>
+<p class="hint">Detecta correos, DNI etiquetados, teléfonos etiquetados y términos exactos. Las credenciales conocidas quedan ocultas sin recuperación.</p>
+<label class="checkbox"><input id="reversible" type="checkbox"> Permitir restaurar datos en esta sesión (solo memoria; no cierres ni recargues esta pestaña).</label>
+<div class="actions"><button id="run" class="primary">Anonimizar</button><button id="copy" disabled>Copiar texto anonimizado</button></div>
+<label class="checkbox"><input id="review" type="checkbox" disabled> Revisé el resultado y entiendo que pueden quedar datos privados.</label>
+<p id="status" role="status" aria-live="polite"></p>
+</section>
+<section id="restoreSection" hidden><h2>2. Restaurar respuesta (opcional)</h2><p class="warning">La restauración vuelve a mostrar datos privados; no pegues este resultado en un servicio externo. Se restauran solamente identificadores exactos que esta sesión haya generado.</p>
+<div class="grid"><div class="field"><label for="answer">Respuesta anonimizada</label><textarea id="answer" spellcheck="false" maxlength="250000"></textarea></div><div class="field"><label for="restored">Resultado privado</label><textarea id="restored" readonly spellcheck="false"></textarea></div></div><div class="actions"><button class="primary" id="restore">Restaurar localmente</button></div><p id="restoreStatus" role="status"></p></section>
+<footer>v0.1.0 · MIT · Procesamiento local, sin telemetría ni almacenamiento. Las reglas no garantizan anonimato; revisa cualquier texto antes de compartirlo.</footer>
+</main><script type="module" src="app.mjs"></script></body></html>
