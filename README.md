@@ -8,6 +8,10 @@ CautelaText is a small, open-source, local-first text redaction tool for develop
 
 > **Early release, not an audited security product.** Pattern matching is imperfect: no matches does not mean safe. Review the entire result before sharing. Never use unknown hosted copies to handle high-value secrets.
 
+## CautelaText AI (optional, v0.1.0)
+
+[Open CautelaText AI](https://bryanpdro-bit.github.io/CautelaText/ai/) · [Source and extension installation](ai/README.md). The companion provides local tokenization of emails, labelled DNI/phones and custom terms, with optional in-memory restoration. The original irreversible tool is unchanged. No AI service integration or browser host permissions.
+
 ## What it does
 
 - Masks likely API keys, selected provider-token formats, bearer/basic authentication values, JWT-like strings, PEM private keys, connection credentials, common configuration assignments, cookies and email addresses.
