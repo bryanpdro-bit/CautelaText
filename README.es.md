@@ -1,5 +1,7 @@
 # CautelaText
 
+**Nuevo:** [CautelaText AI](https://bryanpdro-bit.github.io/CautelaText/ai/) — [instrucciones y extensión local](ai/README.md). Anonimiza correos, DNI y teléfonos etiquetados y términos propios; restauración opcional solo en memoria. La herramienta original no cambia.
+
 **Comparte el texto. No tus secretos.**
 
 CautelaText es una herramienta pequeña, gratuita y de código abierto que oculta posibles credenciales y datos personales antes de compartir texto en un foro, chat de IA, issue o informe técnico.
