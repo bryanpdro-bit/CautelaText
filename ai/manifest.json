@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "CautelaText AI",
+  "description": "Local text anonymization before sharing with AI. No host or browser data permissions.",
+  "version": "0.1.0",
+  "action": {"default_title":"Open CautelaText AI","default_popup":"launcher.html"},
+  "content_security_policy": {"extension_pages":"script-src 'self'; object-src 'none'; connect-src 'none'"}
+}
